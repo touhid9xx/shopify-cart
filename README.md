@@ -106,8 +106,8 @@ publish hide override
 | Aspect | Detail |
 |--------|--------|
 | **Model** | ResNet-18 (transfer learning, ImageNet pretrained) |
-| **Dataset** | [`ashraq/fashion-product-images-small`](https://huggingface.co/datasets/ashraq/fashion-product-images-small) |
-| **Classes** | shirt, trouser, shoe, bag |
+| **Dataset** | [`ashraq/fashion-product-images-small`](https://huggingface.co/datasets/ashraq/fashion-product-images-small) · optional [`adam-narozniak/clothing`](https://huggingface.co/datasets/adam-narozniak/clothing) |
+| **Classes** | footwear, apparel, accessories, personal-care · 21 classes with the clothing dataset |
 | **Training** | PyTorch 2.6 + CUDA 11.8 (GTX 1060, 6 GB VRAM) |
 | **Tracking** | MLflow 2.19 (metrics, artifacts, model registry) |
 | **Tuning** | Optuna (TPE sampler) — lr, batch size, augmentation |
@@ -249,6 +249,10 @@ cd backend
 # Download + preprocess dataset (once)
 python -m shopify_cart.ml.dataset --download --max-per-class 500
 python -m shopify_cart.ml.preprocess
+
+# Alternative dataset: adam-narozniak/clothing (detection boxes → crops)
+python -m shopify_cart.ml.dataset --dataset clothing --download --max-per-class 300
+python -m shopify_cart.ml.preprocess --source data/raw/clothing
 
 # Train
 $env:MLFLOW_TRACKING_URI = "http://127.0.0.1:5000"

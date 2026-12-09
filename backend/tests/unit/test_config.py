@@ -126,3 +126,25 @@ def test_construct_by_field_name() -> None:
     s = Settings(mysql_user="bob", kafka_client_id="my-app")  # type: ignore
     assert s.mysql_user == "bob"
     assert s.kafka_client_id == "my-app"
+
+
+# ─── Production safety guard ───
+def test_production_rejects_weak_jwt_secret() -> None:
+    s = Settings(app_env="production", jwt_secret_key="dev-secret-change-me")  # type: ignore
+    with pytest.raises(RuntimeError, match="JWT_SECRET_KEY"):
+        s.validate_production_settings()
+
+
+def test_production_rejects_short_jwt_secret() -> None:
+    s = Settings(app_env="production", jwt_secret_key="short")  # type: ignore
+    with pytest.raises(RuntimeError, match="JWT_SECRET_KEY"):
+        s.validate_production_settings()
+
+
+def test_production_accepts_strong_jwt_secret() -> None:
+    s = Settings(app_env="production", jwt_secret_key="x" * 48)  # type: ignore
+    s.validate_production_settings()
+
+
+def test_development_allows_default_jwt_secret() -> None:
+    Settings(app_env="development").validate_production_settings()  # type: ignore

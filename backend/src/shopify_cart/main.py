@@ -102,6 +102,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 def create_app() -> FastAPI:
     """Application factory."""
     settings = get_settings()
+    settings.validate_production_settings()
     configure_logging(
         debug=settings.app_debug,
         json_logs=settings.is_production,

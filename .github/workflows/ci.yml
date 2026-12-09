@@ -94,7 +94,7 @@ jobs:
           MYSQL_PORT: "3306"
           MYSQL_USER: shopify
           MYSQL_PASSWORD: shopify
-          MYSQL_DB: shopify_cart
+          MYSQL_DATABASE: shopify_cart
         run: |
           pytest -v --maxfail=1 \
             --cov=shopify_cart \
@@ -142,6 +142,7 @@ jobs:
       - name: Build
         env:
           NEXT_PUBLIC_BACKEND_URL: http://localhost:8000
+          NEXT_PUBLIC_API_BASE_URL: http://localhost:8000/api/v1
         run: pnpm build
 
   docker:
@@ -176,5 +177,6 @@ jobs:
           tags: shopify-cart-frontend:ci
           build-args: |
             NEXT_PUBLIC_BACKEND_URL=http://localhost:8000
+            NEXT_PUBLIC_API_BASE_URL=http://localhost:8000/api/v1
           cache-from: type=gha
           cache-to: type=gha,mode=max

@@ -102,6 +102,7 @@ lerna-debug.log*
 # ───────────────────────────────────────────────────────────────
 mlruns/
 mlartifacts/
+mlflow.db
 *.pt
 *.pth
 *.onnx
@@ -115,6 +116,7 @@ data/raw/*
 !data/raw/.gitkeep
 data/processed/*
 !data/processed/.gitkeep
+data/processed_*/
 data/uploads/*
 !data/uploads/.gitkeep
 
@@ -219,6 +221,7 @@ coverage.xml
 # ───────────────────────────────────────────────────────────────
 tmp/
 temp/
+.agent-cache/
 *.tmp
 *.bak
 *.orig

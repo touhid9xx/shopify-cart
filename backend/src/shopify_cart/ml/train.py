@@ -251,6 +251,13 @@ def train(cfg: TrainConfig) -> dict[str, Any]:
     # ---- Load data ----
     data_dir = Path(cfg.data_dir)
     train_ds, val_ds, _test_ds, class_names = load_splits(data_dir)
+
+    # Dataset provenance is recorded by preprocess.py in the split manifest.
+    manifest_path = data_dir / "split_manifest.json"
+    dataset_source = "unknown"
+    if manifest_path.exists():
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        dataset_source = str(manifest.get("source", "unknown"))
     num_classes = len(class_names)
     logger.info(
         "splits_loaded",
@@ -317,7 +324,7 @@ def train(cfg: TrainConfig) -> dict[str, Any]:
         mlflow.log_params(
             {
                 "model": "resnet18",
-                "dataset": "ashraq/fashion-product-images-small",
+                "dataset": dataset_source,
                 "num_classes": num_classes,
                 "image_size": 224,
                 "epochs": cfg.epochs,

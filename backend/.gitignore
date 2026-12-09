@@ -45,9 +45,15 @@ htmlcov/
 # ML / Data
 data/raw/*
 data/processed/*
+data/processed_*/
+data/uploads/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
+!data/uploads/.gitkeep
 mlruns/
+mlartifacts/
+mlflow.db
+data/archive/
 *.pt
 *.pth
 *.onnx

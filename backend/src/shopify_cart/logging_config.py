@@ -11,6 +11,14 @@ def configure_logging(*, debug: bool = False, json_logs: bool = False) -> None:
     """Configure stdlib logging + structlog for the whole app."""
     level = logging.DEBUG if debug else logging.INFO
 
+    # MLflow prints emoji run URLs on teardown; Windows consoles default to
+    # cp1252 and would raise UnicodeEncodeError. Force UTF-8 with replacement.
+    for stream in (sys.stdout, sys.stderr):
+        encoding = getattr(stream, "encoding", None)
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None and encoding and encoding.lower() != "utf-8":
+            reconfigure(encoding="utf-8", errors="replace")
+
     # Route stdlib logging through structlog's rendering pipeline
     logging.basicConfig(
         format="%(message)s",

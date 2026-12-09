@@ -41,7 +41,7 @@ RUN pip install --no-cache-dir \
     "pydantic==2.9.2" \
     "pydantic-settings>=2.6.0" \
     "email-validator>=2.2.0" \
-    "sqlalchemy>=2.0.36" \
+    "sqlalchemy>=2.0.36,<2.1" \
     "alembic>=1.14.0" \
     "pymysql>=1.1.1" \
     "cryptography>=43.0.0" \
@@ -50,7 +50,7 @@ RUN pip install --no-cache-dir \
     "argon2-cffi>=23.1.0" \
     "structlog>=24.4.0" \
     "aiokafka>=0.12.0" \
-    "datasets>=3.1.0" \
+    "datasets>=3.1.0,<5" \
     "huggingface-hub>=0.27.0" \
     "pillow>=11.0.0" \
     "numpy>=2.1.0" \

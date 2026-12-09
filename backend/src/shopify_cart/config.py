@@ -123,6 +123,21 @@ class Settings(BaseSettings):
         """True when running in production mode."""
         return self.app_env.lower() == "production"
 
+    def validate_production_settings(self) -> None:
+        """Fail fast if production would run with unsafe defaults.
+
+        Called from the app factory so a misconfigured deployment cannot
+        start silently with the development JWT secret.
+        """
+        if not self.is_production:
+            return
+        weak = {"dev-secret-change-me", "dev-secret-change-me-in-production"}
+        if self.jwt_secret_key in weak or len(self.jwt_secret_key) < 32:
+            raise RuntimeError(
+                "JWT_SECRET_KEY must be a unique value of at least 32 characters "
+                "when APP_ENV=production."
+            )
+
     # ── Validators ─────────────────────────────────────
     @field_validator("app_env")
     @classmethod

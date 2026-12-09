@@ -20,7 +20,7 @@ services:
       MYSQL_HOST: mysql
       MYSQL_PORT: "3306"
       MYSQL_USER: ${MYSQL_USER:-root}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-Tushar@007}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?MYSQL_PASSWORD must be set (see .env.example)}
       MYSQL_DATABASE: ${MYSQL_DATABASE:-shopify_cart}
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       MLFLOW_TRACKING_URI: http://mlflow:5000
@@ -28,7 +28,7 @@ services:
       APP_DEBUG: "false"
       APP_HOST: 0.0.0.0
       APP_PORT: "8000"
-      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-dev-secret-change-me-in-production}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?JWT_SECRET_KEY must be set (see .env.example)}
     depends_on:
       mysql:
         condition: service_healthy
@@ -51,6 +51,7 @@ services:
       target: runner
       args:
         NEXT_PUBLIC_BACKEND_URL: http://localhost:8000
+        NEXT_PUBLIC_API_BASE_URL: http://localhost:8000/api/v1
     image: shopify-cart-frontend:local
     container_name: shopify-frontend
     restart: unless-stopped
@@ -76,8 +77,8 @@ services:
     container_name: shopify-mysql
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: Tushar@007
-      MYSQL_DATABASE: shopify_cart
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD must be set (see .env.example)}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-shopify_cart}
     ports:
       - "3307:3306"
     volumes:

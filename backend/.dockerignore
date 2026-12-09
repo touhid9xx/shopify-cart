@@ -28,8 +28,11 @@ env/
 
 # ───── ML artifacts (huge!) ─────
 mlruns/
+mlartifacts/
+mlflow.db
 data/raw/
-data/processed/
+data/processed*/
+data/uploads/
 *.pt
 *.pth
 *.ckpt
