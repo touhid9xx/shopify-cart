@@ -19,6 +19,7 @@ from shopify_cart.core.pagination import (
 from shopify_cart.exceptions import NotFoundError
 from shopify_cart.models.product import Product
 from shopify_cart.schemas.product import ProductRead, ProductReadWithStock
+from shopify_cart.services.sale_service import SaleService
 
 router = APIRouter(prefix="/products", tags=["products"])
 
@@ -52,7 +53,17 @@ def list_products(
     result: tuple[list[Product], int] = paginate_query(db, stmt, params)
     rows, total = result
 
-    return build_page([ProductRead.model_validate(r) for r in rows], total, params)
+    # Overlay the best active sale price for this page in one query.
+    sale_prices = SaleService.best_prices(db, [r.id for r in rows])
+    items: list[ProductRead] = []
+    for row in rows:
+        read = ProductRead.model_validate(row)
+        best = sale_prices.get(row.id)
+        if best is not None:
+            read = read.model_copy(update={"sale_price": best[0], "discount_percent": best[1]})
+        items.append(read)
+
+    return build_page(items, total, params)
 
 
 # ----------------------------------------------------------------------
@@ -74,6 +85,9 @@ def get_product(db: DbSession, product_id: int) -> ProductReadWithStock:
 
     total_qty = sum(inv.quantity for inv in product.inventories)
     base = ProductRead.model_validate(product)
+    best = SaleService.best_prices(db, [product.id]).get(product.id)
+    if best is not None:
+        base = base.model_copy(update={"sale_price": best[0], "discount_percent": best[1]})
     return ProductReadWithStock(
         **base.model_dump(),
         total_quantity=total_qty,

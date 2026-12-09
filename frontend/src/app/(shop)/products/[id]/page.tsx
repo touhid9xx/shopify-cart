@@ -73,9 +73,24 @@ export default function ProductDetailPage() {
             </p>
           </div>
 
-          <p className="text-3xl font-semibold tracking-tight">
-            {formatMoney(product.price)}
-          </p>
+          {product.sale_price != null &&
+          Number(product.sale_price) < Number(product.price) ? (
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="text-3xl font-semibold tracking-tight">
+                {formatMoney(product.sale_price)}
+              </p>
+              <p className="text-lg text-muted-foreground line-through">
+                {formatMoney(product.price)}
+              </p>
+              <Badge className="border-0 bg-gradient-to-r from-rose-600 to-orange-500 text-white">
+                -{product.discount_percent ?? 0}% off
+              </Badge>
+            </div>
+          ) : (
+            <p className="text-3xl font-semibold tracking-tight">
+              {formatMoney(product.price)}
+            </p>
+          )}
 
           <div className="flex gap-2">
             {product.total_quantity > 0 ? (

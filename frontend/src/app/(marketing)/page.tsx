@@ -5,6 +5,7 @@ import { ArrowRight, ShoppingBag, Sparkles, Zap } from "lucide-react";
 import { Hero } from "@/components/marketing/hero";
 import { FadeIn, Stagger, StaggerItem } from "@/components/motion/primitives";
 import { ProductGrid } from "@/components/products/product-grid";
+import { SaleRail } from "@/components/products/sale-rail";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -63,6 +64,11 @@ export default async function LandingPage() {
   return (
     <>
       <Hero />
+
+      {/* ── HOT DEALS (random sale items) ── */}
+      <div className="border-b">
+        <SaleRail className="container mx-auto px-4 py-12" />
+      </div>
 
       {/* ── FEATURES ── */}
       <section className="border-b py-16">

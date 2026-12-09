@@ -11,6 +11,7 @@ import {
   Package,
   ShoppingCart,
   Sparkles,
+  Tag,
   TrendingUp,
   Upload,
 } from "lucide-react";
@@ -45,6 +46,11 @@ const NAV_ITEMS: NavItem[] = [
     href: "/dashboard/products/new",
     label: "Upload product",
     icon: <Upload className="h-4 w-4" />,
+  },
+  {
+    href: "/dashboard/sales",
+    label: "Sales",
+    icon: <Tag className="h-4 w-4" />,
   },
   {
     href: "/dashboard/inventory",

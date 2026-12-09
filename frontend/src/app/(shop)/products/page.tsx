@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { FadeIn } from "@/components/motion/primitives";
 import { ProductFilters } from "@/components/products/product-filters";
 import { ProductGrid } from "@/components/products/product-grid";
+import { SaleRail } from "@/components/products/sale-rail";
 import { Button } from "@/components/ui/button";
 import { useProducts } from "@/hooks/use-products";
 
@@ -73,6 +74,8 @@ function ProductsContent() {
         </h1>
         <p className="text-muted-foreground">Browse our catalog</p>
       </FadeIn>
+
+      <SaleRail className="mb-8" />
 
       <FadeIn delay={0.05} className="mb-6">
         <ProductFilters

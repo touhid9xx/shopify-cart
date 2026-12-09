@@ -80,6 +80,10 @@ export interface Product {
   category: CategoryRead | null;
   image_url: string | null;
   is_active: boolean;
+  /** Best active sale price, when the product is discounted. */
+  sale_price?: string | null;
+  /** Whole-percent discount matching sale_price. */
+  discount_percent?: number | null;
   created_at: string;
   updated_at: string;
 }
@@ -512,6 +516,67 @@ export interface AnalyticsTimeSeriesPoint {
   orders: number;
   units: number;
   avg_order_value: string;
+}
+
+// ───── Sales / Discounts ─────
+export interface SaleItem {
+  id: number;
+  product_id: number;
+  product_name: string;
+  product_sku: string;
+  image_url: string | null;
+  product_price: string;
+  sale_price: string;
+  discount_percent: number;
+}
+
+export interface Sale {
+  id: number;
+  name: string;
+  description: string | null;
+  discount_percent: number;
+  starts_at: string | null;
+  ends_at: string | null;
+  is_active: boolean;
+  item_count: number;
+  created_at: string;
+}
+
+export interface SaleWithItems extends Sale {
+  items: SaleItem[];
+}
+
+export interface SaleCreatePayload {
+  name: string;
+  description?: string | null;
+  discount_percent?: number;
+  starts_at?: string | null;
+  ends_at?: string | null;
+  is_active?: boolean;
+}
+
+export type SaleUpdatePayload = Partial<SaleCreatePayload>;
+
+export interface SaleItemCreatePayload {
+  product_id: number;
+  sale_price?: string;
+  discount_percent?: number;
+}
+
+export interface RandomSaleItemsPayload {
+  count: number;
+  discount_percent?: number | null;
+}
+
+export interface FeaturedSaleItem {
+  product_id: number;
+  name: string;
+  sku: string;
+  image_url: string | null;
+  price: string;
+  sale_price: string;
+  discount_percent: number;
+  sale_name: string;
 }
 
 export interface AnalyticsTimeSeriesResponse {

@@ -32,6 +32,8 @@ ML-powered product auto-categorizer:
   (welcome, order, payment receipt, status updates).
 - **Analytics**: server-side KPI time series (day/week/month buckets with
   period-over-period deltas), top products and inventory alerts.
+- **Sales & discounts**: admin-managed sale campaigns with per-product sale prices,
+  random bulk picks, storefront discount badges and featured deal rails.
 - **ML**: dataset conversion, preprocessing, training, Optuna tuning, evaluation,
   MLflow tracking + registry, `/predict` serving with LRU cache.
 - **Frontend**: shop, auth, admin and marketing pages under route groups; TanStack Query;

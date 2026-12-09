@@ -19,6 +19,15 @@ export function ProductCard({ product }: Props) {
   const imageUrl = resolveImageUrl(product.image_url);
   const reduce = useReducedMotion();
 
+  const onSale =
+    product.sale_price != null &&
+    Number(product.sale_price) < Number(product.price);
+  const discountPercent =
+    product.discount_percent ??
+    (onSale
+      ? Math.round((1 - Number(product.sale_price) / Number(product.price)) * 100)
+      : 0);
+
   return (
     <motion.div
       className="group h-full"
@@ -29,6 +38,11 @@ export function ProductCard({ product }: Props) {
         <Card className="relative h-full gap-3 overflow-hidden border-border/60 bg-card/70 pt-0 backdrop-blur-sm transition-[border-color,box-shadow] duration-500 group-hover:border-foreground/15 group-hover:shadow-[0_24px_60px_-24px_rgba(0,0,0,0.35)]">
           {/* Image with zoom + sliding sheen */}
           <div className="img-sheen relative aspect-square overflow-hidden bg-muted">
+            {onSale && (
+              <span className="absolute left-2 top-2 z-10 rounded-full bg-gradient-to-r from-rose-600 to-orange-500 px-2 py-0.5 text-[11px] font-semibold text-white shadow-md">
+                -{discountPercent}%
+              </span>
+            )}
             {imageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -62,8 +76,15 @@ export function ProductCard({ product }: Props) {
           </CardContent>
 
           <CardFooter className="justify-between bg-transparent">
-            <span className="text-base font-semibold tracking-tight">
-              {formatMoney(product.price)}
+            <span className="flex items-baseline gap-2">
+              <span className="text-base font-semibold tracking-tight">
+                {formatMoney(onSale ? product.sale_price! : product.price)}
+              </span>
+              {onSale && (
+                <span className="text-xs text-muted-foreground line-through">
+                  {formatMoney(product.price)}
+                </span>
+              )}
             </span>
             {!product.is_active ? (
               <Badge variant="secondary">Inactive</Badge>

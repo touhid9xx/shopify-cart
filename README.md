@@ -60,12 +60,17 @@ The project was built to demonstrate end-to-end product engineering, not just CR
 - ✅ Atomic checkout: cart → order in a single transaction with row locks
 - ✅ Order history, order detail and cancellation (restores inventory)
 - ✅ Payment flow: intent → card confirmation → receipt, with refunds for admins
+- ✅ Sale campaigns: discount badges, struck-through prices, and random featured
+  deals on the landing and products pages
 - ✅ JWT auth (access + refresh), Argon2 password hashing, customer/admin roles
 
 ### Admin dashboard
 - ✅ Product CRUD, image upload, and image-based ML auto-categorization
 - ✅ Review queue: approve, reject (with reason) or recategorize pending products
 - ✅ Order management: accept, reject, ship, with customer email updates
+- ✅ Sales &amp; discounts: create seasonal campaigns (presets for January, Summer,
+  Christmas, Boxing Day, Black Friday), price individual products, or add random
+  products at a chosen percentage
 - ✅ Inventory: per-location stock, adjustments, low-stock alerts, reorder suggestions
 - ✅ Analytics: server-side KPI time series (daily/weekly/monthly buckets,
   period-over-period deltas) plus top products and alert resolution
@@ -334,6 +339,8 @@ All routes are under `/api/v1` (full schema at `/docs`).
 | **Cart** | `GET /cart`, `POST /cart/items`, `PATCH /cart/items/{id}`, `DELETE /cart/items/{id}` |
 | **Orders** | `POST /orders/checkout`, `GET /orders`, `GET /orders/{id}`, `POST /orders/{id}/cancel` |
 | **Payments** | `POST /payments/intents`, `POST /payments/{id}/confirm`, `GET /payments/order/{id}`, `POST /payments/{id}/refund` |
+| **Sales (public)** | `GET /sales`, `GET /sales/featured` |
+| **Admin · Sales** | `GET/POST /admin/sales`, `GET/PATCH/DELETE /admin/sales/{id}`, `POST/DELETE /admin/sales/{id}/items`, `POST /admin/sales/{id}/items/random` |
 | **Admin · Products** | CRUD, `POST /upload`, `POST /{id}/image`, `GET /pending-review`, `POST /{id}/approve`, `/reject`, `PATCH /{id}/recategorize` |
 | **Admin · Orders** | `GET /admin/orders`, `POST /{id}/accept`, `/reject`, `/ship` |
 | **Admin · Inventory** | `GET /admin/inventory`, `/stats`, `/alerts`, `/reorder-suggestions`, `POST /adjust` |

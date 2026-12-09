@@ -8,6 +8,7 @@ from shopify_cart.api.v1 import (
     admin_ml_insights,
     admin_orders,
     admin_products,
+    admin_sales,
     auth,
     cart,
     categories,
@@ -16,6 +17,7 @@ from shopify_cart.api.v1 import (
     payments,
     predict,
     products,
+    sales,
 )
 
 api_router = APIRouter()
@@ -23,7 +25,9 @@ api_router = APIRouter()
 api_router.include_router(auth.router)
 api_router.include_router(categories.router)
 api_router.include_router(products.router)
+api_router.include_router(sales.router)
 api_router.include_router(admin_products.router)
+api_router.include_router(admin_sales.router)
 api_router.include_router(inventory.router)
 api_router.include_router(cart.router)
 api_router.include_router(orders.router)

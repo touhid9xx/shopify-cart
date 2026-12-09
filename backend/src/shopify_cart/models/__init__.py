@@ -9,6 +9,7 @@ from shopify_cart.models.order import Order, OrderStatus
 from shopify_cart.models.order_item import OrderItem
 from shopify_cart.models.payment import Payment, PaymentStatus
 from shopify_cart.models.product import Product
+from shopify_cart.models.sale import Sale, SaleItem
 from shopify_cart.models.user import User
 
 __all__ = [
@@ -25,5 +26,7 @@ __all__ = [
     "PaymentStatus",
     "Product",
     "ProductView",
+    "Sale",
+    "SaleItem",
     "User",
 ]

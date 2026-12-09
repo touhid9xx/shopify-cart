@@ -69,7 +69,10 @@ class ProductRead(ProductBase):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
-    category: CategoryRead | None = None  # ← ADDED
+    category: CategoryRead | None = None
+    # Populated from the best currently-active sale (None when not on sale).
+    sale_price: Decimal | None = None
+    discount_percent: int | None = None
     created_at: datetime
     updated_at: datetime
 
