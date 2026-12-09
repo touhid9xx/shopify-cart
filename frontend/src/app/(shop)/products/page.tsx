@@ -3,6 +3,7 @@
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
+import { FadeIn } from "@/components/motion/primitives";
 import { ProductFilters } from "@/components/products/product-filters";
 import { ProductGrid } from "@/components/products/product-grid";
 import { Button } from "@/components/ui/button";
@@ -66,12 +67,14 @@ function ProductsContent() {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold">Products</h1>
+      <FadeIn className="mb-6">
+        <h1 className="text-gradient inline-block text-3xl font-bold">
+          Products
+        </h1>
         <p className="text-muted-foreground">Browse our catalog</p>
-      </div>
+      </FadeIn>
 
-      <div className="mb-6">
+      <FadeIn delay={0.05} className="mb-6">
         <ProductFilters
           categoryId={categoryId}
           query={query}
@@ -84,7 +87,7 @@ function ProductsContent() {
             setPage(1);
           }}
         />
-      </div>
+      </FadeIn>
 
       <ProductGrid
         products={data?.items ?? []}

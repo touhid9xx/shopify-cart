@@ -49,7 +49,7 @@ Known state of the models:
 | ML | PyTorch 2.6, torchvision, HuggingFace `datasets`, MLflow 2.19, Optuna, scikit-learn |
 | Observability | structlog (JSON in prod, colored console in dev) |
 | Frontend | Next.js 16 App Router, React 19, TypeScript strict, Tailwind v4 |
-| Frontend UI | shadcn/ui on Base UI primitives, TanStack Query v5, React Hook Form + Zod, Chart.js, next-themes, Sonner |
+| Frontend UI | shadcn/ui on Base UI primitives, motion (Framer Motion), TanStack Query v5, React Hook Form + Zod, Chart.js, next-themes, Sonner |
 | Infra | Docker + Compose, GitHub Actions, pre-commit, Ruff, Mypy (strict), Pytest |
 
 ## 4. Repository layout
@@ -82,7 +82,7 @@ shopify-cart/
         ├── Dockerfile
         └── src/
             ├── app/           # App Router: (marketing) (shop) (auth) (admin)
-            ├── components/    # ui/ primitives + feature components
+            ├── components/    # ui/ primitives, motion/ animation helpers, feature components
             ├── hooks/         # TanStack Query hooks per domain
             └── lib/           # API client, types, auth context, formatters, validators
 ```
@@ -159,6 +159,10 @@ python -m shopify_cart.ml.train --data-dir data/processed_clothing
 - **Frontend imports**: `@/*` maps to `frontend/src/*`. API calls go through
   `src/lib/api/client.ts` (JWT injection + one refresh retry); server state via TanStack Query
   hooks in `src/hooks/`.
+- **Animation**: use `motion/react` through the primitives in
+  `src/components/motion/primitives.tsx` (`FadeIn`, `Stagger`, `StaggerItem`) and always respect
+  `prefers-reduced-motion` (`useReducedMotion`). Reusable gloss/glass effects live in
+  `src/app/globals.css`.
 - **Next.js 16 is not the Next.js you may know** — read `frontend/AGENTS.md` and the docs in
   `frontend/node_modules/next/dist/docs/` before frontend work.
 - **ML label mapping**: `services/autocat_service.py` (`ML_CLASS_TO_SLUG`) maps model classes to

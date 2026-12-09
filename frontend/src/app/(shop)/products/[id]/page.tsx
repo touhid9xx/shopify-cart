@@ -1,18 +1,19 @@
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, ImageOff } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AddToCartButton } from "@/components/cart/add-to-cart-button";
+import { FadeIn } from "@/components/motion/primitives";
+import { ProductImage } from "@/components/products/product-image";
 
 import { useProduct } from "@/hooks/use-products";
 import { formatMoney } from "@/lib/formatters";
 import { resolveImageUrl } from "@/lib/utils";
-
 
 export default function ProductDetailPage() {
   const params = useParams<{ id: string }>();
@@ -27,7 +28,7 @@ export default function ProductDetailPage() {
       <div className="container mx-auto px-4 py-8">
         <Skeleton className="mb-6 h-6 w-32" />
         <div className="grid gap-8 md:grid-cols-2">
-          <Skeleton className="aspect-square w-full" />
+          <Skeleton className="aspect-square w-full rounded-2xl" />
           <div className="space-y-4">
             <Skeleton className="h-8 w-3/4" />
             <Skeleton className="h-4 w-24" />
@@ -52,40 +53,33 @@ export default function ProductDetailPage() {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <Button variant="ghost" onClick={() => router.back()} className="mb-6">
-        <ArrowLeft className="mr-2 h-4 w-4" />
+      <Button variant="ghost" onClick={() => router.back()} className="group mb-6">
+        <ArrowLeft className="mr-2 h-4 w-4 transition-transform group-hover:-translate-x-1" />
         Back
       </Button>
 
-      <div className="grid gap-8 md:grid-cols-2">
-        <div className="aspect-square overflow-hidden rounded-lg bg-muted">
-            {imageUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={imageUrl}
-                alt={product.name}
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <div className="flex h-full items-center justify-center">
-                <ImageOff className="h-16 w-16 text-muted-foreground" />
-              </div>
-            )}
-        </div>
+      <div className="grid gap-8 md:grid-cols-2 md:gap-12">
+        <FadeIn>
+          <ProductImage imageUrl={imageUrl} name={product.name} />
+        </FadeIn>
 
-        <div className="space-y-6">
+        <FadeIn delay={0.08} className="space-y-6">
           <div>
-            <h1 className="text-3xl font-bold">{product.name}</h1>
-            <p className="mt-1 text-sm text-muted-foreground">{product.sku}</p>
+            <h1 className="text-3xl font-bold tracking-tight md:text-4xl">
+              {product.name}
+            </h1>
+            <p className="mt-1 font-mono text-xs uppercase tracking-wider text-muted-foreground">
+              {product.sku}
+            </p>
           </div>
 
-          <p className="text-2xl font-semibold">{formatMoney(product.price)}</p>
+          <p className="text-3xl font-semibold tracking-tight">
+            {formatMoney(product.price)}
+          </p>
 
           <div className="flex gap-2">
             {product.total_quantity > 0 ? (
-              <Badge variant="secondary">
-                {product.total_quantity} in stock
-              </Badge>
+              <Badge variant="secondary">{product.total_quantity} in stock</Badge>
             ) : (
               <Badge variant="destructive">Out of stock</Badge>
             )}
@@ -95,7 +89,7 @@ export default function ProductDetailPage() {
           {product.description && (
             <>
               <Separator />
-              <p className="whitespace-pre-line text-muted-foreground">
+              <p className="whitespace-pre-line leading-relaxed text-muted-foreground">
                 {product.description}
               </p>
             </>
@@ -107,7 +101,7 @@ export default function ProductDetailPage() {
             productId={product.id}
             maxQuantity={product.total_quantity}
           />
-        </div>
+        </FadeIn>
       </div>
     </div>
   );

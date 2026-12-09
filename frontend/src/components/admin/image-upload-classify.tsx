@@ -163,13 +163,20 @@ export function ImageUploadClassify() {
               >
                 {preview ? (
                   <>
-                    <div className="relative">
+                    <div className="relative overflow-hidden rounded-md">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={preview}
                         alt="Preview"
                         className="max-h-48 rounded-md object-contain"
                       />
+                      {upload.isPending && (
+                        <>
+                          <div className="pointer-events-none absolute inset-0 bg-primary/10" />
+                          <div className="pointer-events-none absolute inset-x-0 h-16 animate-[scan_1.6s_ease-in-out_infinite] bg-gradient-to-b from-transparent via-primary/40 to-transparent" />
+                          <div className="pointer-events-none absolute inset-0 animate-pulse rounded-md ring-2 ring-primary/50" />
+                        </>
+                      )}
                       <button
                         type="button"
                         onClick={(e) => {

@@ -1,6 +1,8 @@
+import { Stagger, StaggerItem } from "@/components/motion/primitives";
+import { Skeleton } from "@/components/ui/skeleton";
+
 import { ProductCard } from "./product-card";
 import type { Product } from "@/lib/api-types";
-import { Skeleton } from "@/components/ui/skeleton";
 
 interface Props {
   products: Product[];
@@ -12,7 +14,11 @@ export function ProductGrid({ products, isLoading }: Props) {
     return (
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
         {Array.from({ length: 8 }).map((_, i) => (
-          <Skeleton key={i} className="aspect-square w-full" />
+          <div key={i} className="space-y-3">
+            <Skeleton className="aspect-square w-full" />
+            <Skeleton className="h-4 w-3/4" />
+            <Skeleton className="h-4 w-1/3" />
+          </div>
         ))}
       </div>
     );
@@ -28,10 +34,12 @@ export function ProductGrid({ products, isLoading }: Props) {
   }
 
   return (
-    <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+    <Stagger className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
       {products.map((p) => (
-        <ProductCard key={p.id} product={p} />
+        <StaggerItem key={p.id} className="h-full">
+          <ProductCard product={p} />
+        </StaggerItem>
       ))}
-    </div>
+    </Stagger>
   );
 }

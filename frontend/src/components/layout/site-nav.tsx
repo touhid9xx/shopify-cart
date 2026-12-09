@@ -9,14 +9,14 @@ interface NavItem {
   href: string;
   label: string;
   authOnly?: boolean;
-  adminOnly?: boolean;   // ← NEW
+  adminOnly?: boolean;
 }
 
 const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Home" },
   { href: "/products", label: "Products" },
   { href: "/orders", label: "Orders", authOnly: true },
-  { href: "/dashboard", label: "Dashboard", adminOnly: true },   // ← CHANGED
+  { href: "/dashboard", label: "Dashboard", adminOnly: true },
 ];
 
 interface Props {
@@ -56,13 +56,19 @@ export function SiteNav({
             href={item.href}
             onClick={onNavigate}
             className={cn(
-              "rounded-md px-3 py-2 text-sm font-medium transition-colors",
+              "group relative rounded-md px-3 py-2 text-sm font-medium transition-colors",
               isActive
-                ? "bg-accent text-accent-foreground"
-                : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+                ? "text-foreground"
+                : "text-muted-foreground hover:text-foreground",
             )}
           >
             {item.label}
+            <span
+              className={cn(
+                "absolute inset-x-2 -bottom-px h-px origin-left bg-gradient-to-r from-foreground/70 to-transparent transition-transform duration-300",
+                isActive ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100",
+              )}
+            />
           </Link>
         );
       })}
