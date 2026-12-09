@@ -15,6 +15,10 @@ from shopify_cart.schemas.order import (
     OrderRead,
 )
 from shopify_cart.services.order_service import OrderService
+from shopify_cart.worker.emails import (
+    send_order_confirmation,
+    send_order_status_email,
+)
 
 router = APIRouter(prefix="/orders", tags=["orders"])
 
@@ -60,6 +64,12 @@ async def checkout(
         user_id=user.id,
         shipping_address=payload.shipping_address,
         notes=payload.notes,
+    )
+    send_order_confirmation(
+        to=user.email,
+        order_id=order.id,
+        total=order.total_amount,
+        item_count=len(order.items),
     )
     return _to_read(order)
 
@@ -108,5 +118,11 @@ async def cancel_order(
         acting_user_id=user.id,
         is_admin=user.is_admin,
         reason=payload.reason,
+    )
+    send_order_status_email(
+        to=user.email,
+        order_id=order.id,
+        status="cancelled",
+        message=payload.reason,
     )
     return _to_read(order)

@@ -34,7 +34,23 @@ export const productFormSchema = z.object({
 });
 
 
+export const paymentSchema = z.object({
+  cardholder_name: z
+    .string()
+    .min(2, "Name on card is required")
+    .max(120, "Name is too long"),
+  card_number: z
+    .string()
+    .transform((v) => v.replace(/\s/g, ""))
+    .pipe(z.string().regex(/^\d{12,19}$/, "Enter a valid card number")),
+  expiry: z
+    .string()
+    .regex(/^(0[1-9]|1[0-2])\/\d{2}$/, "Use MM/YY format"),
+  cvc: z.string().regex(/^\d{3,4}$/, "3 or 4 digits"),
+});
+
 export type LoginInput = z.infer<typeof loginSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type CheckoutInput = z.infer<typeof checkoutSchema>;
 export type ProductFormInput = z.infer<typeof productFormSchema>;
+export type PaymentInput = z.infer<typeof paymentSchema>;

@@ -1,6 +1,12 @@
+import type { Metadata } from "next";
+
 import { SiteHeader } from "@/components/layout/site-header";
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
 import { AdminGuard } from "@/components/admin/admin-guard";
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 export default function AdminLayout({
   children,

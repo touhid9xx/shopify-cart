@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Info, MapPin, XCircle } from "lucide-react";
+import { ArrowLeft, CreditCard, Info, MapPin, XCircle } from "lucide-react";
 import { useState } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
@@ -27,8 +27,10 @@ import {
 
 import { OrderStatusBadge } from "./order-status-badge";
 import { OrderItemsList } from "./order-items-list";
+import { PaymentDialog } from "./payment-dialog";
 
 import { useOrder, useCancelOrder } from "@/hooks/use-orders";
+import { useOrderPayments } from "@/hooks/use-payments";
 import { useAuth } from "@/lib/auth-context";
 import { formatDateTime } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
@@ -45,7 +47,11 @@ export function OrderDetailView({ orderId }: Props) {
     isAuthenticated,
   );
   const cancelOrder = useCancelOrder();
+  const { data: payments } = useOrderPayments(orderId, isAuthenticated);
   const [cancelOpen, setCancelOpen] = useState(false);
+  const [payOpen, setPayOpen] = useState(false);
+
+  const latestPayment = payments?.[0];
 
   // ── Loading ──
   if (authLoading || isLoading) {
@@ -93,6 +99,7 @@ export function OrderDetailView({ orderId }: Props) {
 
   const canCancel =
     order.status === "pending" || order.status === "confirmed";
+  const canPay = canCancel;
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -210,6 +217,22 @@ export function OrderDetailView({ orderId }: Props) {
                 Continue shopping
               </Link>
 
+              {canPay && (
+                <Button className="w-full" onClick={() => setPayOpen(true)}>
+                  <CreditCard className="mr-2 h-4 w-4" />
+                  Pay now
+                </Button>
+              )}
+
+              {latestPayment && (
+                <p className="text-xs text-muted-foreground">
+                  Last payment #{latestPayment.id}: {latestPayment.status}
+                  {latestPayment.failure_reason
+                    ? ` (${latestPayment.failure_reason})`
+                    : ""}
+                </p>
+              )}
+
               {canCancel && (
                 <Dialog open={cancelOpen} onOpenChange={setCancelOpen}>
                   <DialogTrigger
@@ -269,6 +292,13 @@ export function OrderDetailView({ orderId }: Props) {
           </Card>
         </div>
       </div>
+
+      <PaymentDialog
+        orderId={order.id}
+        amount={order.total_amount}
+        open={payOpen}
+        onOpenChange={setPayOpen}
+      />
     </div>
   );
 }

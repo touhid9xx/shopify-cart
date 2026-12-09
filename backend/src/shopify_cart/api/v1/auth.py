@@ -23,6 +23,7 @@ from shopify_cart.schemas.user import (
     UserLogin,
     UserRead,
 )
+from shopify_cart.worker.emails import send_welcome_email
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 logger = get_logger(__name__)
@@ -68,6 +69,7 @@ def register(payload: UserCreate, db: DbSession) -> User:
     db.refresh(user)
 
     logger.info("user_registered", user_id=user.id, email=user.email)
+    send_welcome_email(to=user.email, full_name=user.full_name)
     return user
 
 

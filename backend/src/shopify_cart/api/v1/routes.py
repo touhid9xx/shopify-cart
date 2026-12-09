@@ -13,6 +13,7 @@ from shopify_cart.api.v1 import (
     categories,
     inventory,
     orders,
+    payments,
     predict,
     products,
 )
@@ -26,6 +27,7 @@ api_router.include_router(admin_products.router)
 api_router.include_router(inventory.router)
 api_router.include_router(cart.router)
 api_router.include_router(orders.router)
+api_router.include_router(payments.router)
 api_router.include_router(admin_orders.router)
 api_router.include_router(admin_analytics.router)
 api_router.include_router(admin_inventory.router)

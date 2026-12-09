@@ -232,6 +232,43 @@ export interface OrderStatusUpdatePayload {
   reason?: string | null;
 }
 
+// ───── Payments ─────
+export type PaymentStatus =
+  | "pending"
+  | "processing"
+  | "succeeded"
+  | "failed"
+  | "cancelled"
+  | "refunded";
+
+export interface Payment {
+  id: number;
+  order_id: number;
+  user_id: number;
+  amount: string;
+  currency: string;
+  status: PaymentStatus;
+  provider: string;
+  provider_reference: string | null;
+  checkout_url: string | null;
+  failure_reason: string | null;
+  paid_at: string | null;
+  created_at: string;
+}
+
+export interface PaymentIntentResponse {
+  payment: Payment;
+  checkout_url: string;
+}
+
+export interface PaymentConfirmPayload {
+  card_number: string;
+  exp_month: number;
+  exp_year: number;
+  cvc: string;
+  cardholder_name: string;
+}
+
 // ───── Analytics ─────
 export interface DailySales {
   id: number;

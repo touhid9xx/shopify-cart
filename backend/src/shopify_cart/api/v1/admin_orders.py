@@ -23,12 +23,14 @@ from shopify_cart.exceptions import ConflictError, NotFoundError
 from shopify_cart.kafka.producer import KafkaProducer
 from shopify_cart.logging_config import get_logger
 from shopify_cart.models.order import Order, OrderStatus
+from shopify_cart.models.user import User
 from shopify_cart.schemas.order import (
     OrderItemRead,
     OrderReadAdmin,
     OrderStatusUpdate,
 )
 from shopify_cart.services.order_service import OrderService
+from shopify_cart.worker.emails import send_order_status_email
 
 router = APIRouter(prefix="/admin/orders", tags=["admin:orders"])
 logger = get_logger(__name__)
@@ -161,6 +163,15 @@ async def accept_order(
     db.commit()
     db.refresh(order)
 
+    customer = db.get(User, order.user_id)
+    if customer is not None:
+        send_order_status_email(
+            to=customer.email,
+            order_id=order.id,
+            status="confirmed",
+            message=payload.notes if payload else None,
+        )
+
     logger.info("order_accepted", order_id=order.id, admin_id=admin.id)
     return _to_read(order)
 
@@ -193,6 +204,15 @@ async def reject_order(
 
     db.commit()
     db.refresh(order)
+
+    customer = db.get(User, order.user_id)
+    if customer is not None:
+        send_order_status_email(
+            to=customer.email,
+            order_id=order.id,
+            status="rejected",
+            message=payload.reason,
+        )
 
     logger.info(
         "order_rejected",
@@ -229,6 +249,14 @@ async def ship_order(
 
     db.commit()
     db.refresh(order)
+
+    customer = db.get(User, order.user_id)
+    if customer is not None:
+        send_order_status_email(
+            to=customer.email,
+            order_id=order.id,
+            status="shipped",
+        )
 
     logger.info("order_shipped", order_id=order.id, admin_id=admin.id)
     return _to_read(order)

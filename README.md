@@ -20,6 +20,8 @@
 - 🤖 **ML auto-categorization** — Admin uploads a product image; a fine-tuned ResNet-18 classifier predicts the category with confidence
 - 👀 **Human-in-the-loop review** — Low-confidence predictions land in a review queue; admin can **Approve**, **Reject**, or **Recategorize**
 - 🛒 **Full shopping cart** — Browse, add to cart, checkout, place orders (atomic transactions)
+- 💳 **Payments** — Provider-abstracted gateway (merchants SDK, dummy provider) with card validation, receipts and refunds
+- 📧 **Email notifications** — Celery + Redis workers send welcome, order, payment and shipping emails over SMTP
 - 📦 **Order management** — Admin accepts/rejects/ships orders with audit trail
 - 📨 **Event-driven** — Kafka events for `product.created`, `cart.updated`, `order.placed`, `inventory.low`
 - 📊 **Analytics** — Daily sales, low-stock alerts, ML-based reorder suggestions, demand forecasting, anomaly detection
@@ -134,6 +136,8 @@ Real-world ML classifiers make mistakes. Instead of silently trusting the model,
 | Auth | PyJWT (HS256) + passlib[argon2] |
 | Logging | structlog (JSON in prod, colored console in dev) |
 | Events | aiokafka (graceful degradation when disabled) |
+| Jobs | Celery + Redis (email notifications) |
+| Payments | merchants SDK (dummy provider) |
 | ML | PyTorch 2.6 + torchvision + MLflow + Optuna |
 | Quality | Ruff, Mypy (strict), Pytest |
 
@@ -277,6 +281,7 @@ Expected: ~20-30 min on GTX 1060, best validation accuracy logged in MLflow.
 | **Auth** | `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `GET /auth/me` |
 | **Cart** | `GET/POST/PATCH/DELETE /cart`, `/cart/items` |
 | **Orders** | `POST /orders/checkout`, `GET /orders`, `POST /orders/{id}/cancel` |
+| **Payments** | `POST /payments/intents`, `POST /payments/{id}/confirm`, `GET /payments/order/{id}`, `POST /payments/{id}/refund` |
 | **Admin · Products** | CRUD + `POST /upload`, `POST /{id}/image`, `GET /pending-review`, `POST /{id}/approve`, `/reject`, `PATCH /{id}/recategorize` |
 | **Admin · Orders** | `GET /admin/orders`, `POST /{id}/accept`, `/reject`, `/ship` |
 | **Admin · Inventory** | `GET /admin/inventory`, `/stats`, `/alerts`, `/reorder-suggestions`, `POST /admin/inventory/adjust` |
@@ -329,6 +334,8 @@ pnpm build
 | Shopping cart with stock validation | ✅ |
 | Atomic checkout (cart → order) | ✅ |
 | Order history + cancellation | ✅ |
+| Payment gateway (dummy provider) + refunds | ✅ |
+| Email notifications (Celery + Redis) | ✅ |
 | Admin product CRUD | ✅ |
 | Product image upload on edit | ✅ |
 | ML auto-categorization on upload | ✅ |

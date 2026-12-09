@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ShoppingBag, Sparkles, Zap } from "lucide-react";
 
@@ -14,6 +15,24 @@ import {
 } from "@/components/ui/card";
 import type { Page, Product } from "@/lib/api-types";
 import { cn } from "@/lib/utils";
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+
+export const metadata: Metadata = {
+  title: "Shop Smarter. Sell Faster.",
+  description:
+    "Shopping cart with ML-powered product auto-categorization. Upload a photo, get category suggestions in seconds.",
+  alternates: { canonical: "/" },
+};
+
+const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "Shopify Cart",
+  url: SITE_URL,
+  description:
+    "E-commerce storefront with ML-powered product auto-categorization and human-in-the-loop review.",
+};
 
 // ──────────────────────────────────────────────────────────────
 // Data fetch — server-side
@@ -120,6 +139,11 @@ export default async function LandingPage() {
           )}
         </div>
       </section>
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+      />
     </>
   );
 }

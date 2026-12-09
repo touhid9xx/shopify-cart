@@ -50,6 +50,9 @@ RUN pip install --no-cache-dir \
     "argon2-cffi>=23.1.0" \
     "structlog>=24.4.0" \
     "aiokafka>=0.12.0" \
+    "celery[redis]>=5.4,<6" \
+    "redis>=5.0" \
+    "merchants-sdk==2026.2.3" \
     "datasets>=3.1.0,<5" \
     "huggingface-hub>=0.27.0" \
     "pillow>=11.0.0" \

@@ -24,6 +24,7 @@ services:
       MYSQL_DATABASE: ${MYSQL_DATABASE:-shopify_cart}
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       MLFLOW_TRACKING_URI: http://mlflow:5000
+      REDIS_URL: redis://redis:6379/0
       APP_ENV: production
       APP_DEBUG: "false"
       APP_HOST: 0.0.0.0
@@ -36,12 +37,44 @@ services:
         condition: service_healthy
       mlflow:
         condition: service_healthy
+      redis:
+        condition: service_healthy
     volumes:
       - ./backend/data/uploads:/app/data/uploads
       - ./backend/data/logs:/app/logs
     networks:
       - shopify
     # NOTE: healthcheck is declared in backend/Dockerfile
+
+  # ── Background worker (Celery) ──
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: shopify-worker
+    restart: unless-stopped
+    command:
+      - celery
+      - -A
+      - shopify_cart.worker.celery_app
+      - worker
+      - --loglevel=INFO
+      - --pool=solo
+    env_file:
+      - ./backend/.env
+      - ./backend/.env.docker.example
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      MYSQL_USER: ${MYSQL_USER:-root}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?MYSQL_PASSWORD must be set (see .env.example)}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-shopify_cart}
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - shopify
 
   # ── Frontend (Next.js) ──
   frontend:
@@ -52,6 +85,7 @@ services:
       args:
         NEXT_PUBLIC_BACKEND_URL: http://localhost:8000
         NEXT_PUBLIC_API_BASE_URL: http://localhost:8000/api/v1
+        NEXT_PUBLIC_SITE_URL: http://localhost:3000
     image: shopify-cart-frontend:local
     container_name: shopify-frontend
     restart: unless-stopped
@@ -97,6 +131,27 @@ services:
       timeout: 5s
       retries: 10
       start_period: 30s
+
+  # ---------------------------------------------------------------
+  # Redis (Celery broker + result backend)
+  # ---------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    container_name: shopify-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    networks:
+      - shopify
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
 
   # ---------------------------------------------------------------
   # Zookeeper
@@ -189,4 +244,6 @@ networks:
 
 volumes:
   mysql_data:
+    driver: local
+  redis_data:
     driver: local

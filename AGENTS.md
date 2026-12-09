@@ -46,6 +46,8 @@ Known state of the models:
 | Data | SQLAlchemy 2.0 (`Mapped`/`mapped_column`), Alembic, MySQL 8, PyMySQL |
 | Auth | PyJWT (HS256), passlib + Argon2 |
 | Events | aiokafka (Kafka 7.6 via Confluent images) |
+| Jobs | Celery + Redis (transactional email delivery) |
+| Payments | merchants SDK (`dummy` provider) — card validation is local |
 | ML | PyTorch 2.6, torchvision, HuggingFace `datasets`, MLflow 2.19, Optuna, scikit-learn |
 | Observability | structlog (JSON in prod, colored console in dev) |
 | Frontend | Next.js 16 App Router, React 19, TypeScript strict, Tailwind v4 |
@@ -58,7 +60,7 @@ Known state of the models:
 shopify-cart/
 ├── AGENTS.md                  # this file
 ├── README.md                  # human-facing overview
-├── docker-compose.yml         # app + frontend + mysql + zookeeper + kafka + mlflow
+├── docker-compose.yml         # app + worker + frontend + mysql + redis + zookeeper + kafka + mlflow
 ├── .env.example               # template for the compose secrets (copy to .env)
 ├── .github/workflows/ci.yml    # backend / frontend / docker build checks
 └── backend/
@@ -77,11 +79,13 @@ shopify-cart/
         ├── ml/                # dataset, preprocess, train, tune, evaluate, predict
         ├── models/            # SQLAlchemy ORM models
         ├── schemas/           # Pydantic request/response models
-        └── services/          # business logic (cart, order, product, autocat, …)
+        ├── services/          # business logic (cart, order, payment, product, autocat, …)
+        └── worker/            # Celery app + email tasks/templates
     └── frontend/
         ├── Dockerfile
         └── src/
             ├── app/           # App Router: (marketing) (shop) (auth) (admin)
+            │                  # + SEO routes: robots.ts, sitemap.ts, manifest.ts
             ├── components/    # ui/ primitives, motion/ animation helpers, feature components
             ├── hooks/         # TanStack Query hooks per domain
             └── lib/           # API client, types, auth context, formatters, validators
@@ -149,6 +153,11 @@ python -m shopify_cart.ml.train --data-dir data/processed_clothing
   `core/money.py`.
 - **Events after commit**: publish Kafka events only after the DB transaction commits.
   Producer failures must not break the request (best-effort, logged).
+- **Background jobs**: email is sent by Celery tasks in `worker/` via Redis. Enqueue is
+  best-effort (`worker/emails.py`) and must never break a request; tests run eager with
+  `EMAIL_ENABLED=false`.
+- **Payments**: `services/payment_service.py` uses the `merchants` SDK dummy provider.
+  Card data is validated then discarded — never persist or log it.
 - **Atomic writes**: checkout/cancel use `SELECT … FOR UPDATE` and a single commit/rollback.
 - **Admin endpoints** must depend on `CurrentAdmin`; customer endpoints on `CurrentUser`.
 - **Enums**: SQLAlchemy `Enum(..., values_callable=lambda e: [m.value for m in e])` stores

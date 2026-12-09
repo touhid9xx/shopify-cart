@@ -44,6 +44,7 @@ class Settings(BaseSettings):
         default_factory=lambda: ["http://localhost:3000", "http://localhost:3001"],
         alias="API_CORS_ORIGINS",
     )
+    frontend_url: str = Field(default="http://localhost:3000", alias="FRONTEND_URL")
 
     # ── JWT ────────────────────────────────────────────
     jwt_secret_key: str = Field(default="dev-secret-change-me", alias="JWT_SECRET_KEY")
@@ -104,6 +105,19 @@ class Settings(BaseSettings):
     # ── HuggingFace ────────────────────────────────────
     hf_token: str | None = Field(default=None, alias="HF_TOKEN")
 
+    # ── Redis / Celery ─────────────────────────────────
+    redis_url: str = Field(default="redis://localhost:6379/0", alias="REDIS_URL")
+    celery_task_always_eager: bool = Field(default=False, alias="CELERY_TASK_ALWAYS_EAGER")
+
+    # ── Email (SMTP) ───────────────────────────────────
+    email_enabled: bool = Field(default=False, alias="EMAIL_ENABLED")
+    email_host: str = Field(default="localhost", alias="EMAIL_HOST")
+    email_port: int = Field(default=587, alias="EMAIL_PORT")
+    email_use_tls: bool = Field(default=True, alias="EMAIL_USE_TLS")
+    email_host_user: str = Field(default="", alias="EMAIL_HOST_USER")
+    email_host_password: str = Field(default="", alias="EMAIL_HOST_PASSWORD")
+    email_from: str | None = Field(default=None, alias="EMAIL_FROM")
+
     # ── Computed properties ────────────────────────────
     @property
     def database_url(self) -> str:
@@ -122,6 +136,11 @@ class Settings(BaseSettings):
     def is_production(self) -> bool:
         """True when running in production mode."""
         return self.app_env.lower() == "production"
+
+    @property
+    def email_sender(self) -> str:
+        """From address for outgoing mail."""
+        return self.email_from or self.email_host_user or "no-reply@shopifycart.local"
 
     def validate_production_settings(self) -> None:
         """Fail fast if production would run with unsafe defaults.

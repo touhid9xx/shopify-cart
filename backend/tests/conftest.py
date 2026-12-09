@@ -26,6 +26,8 @@ from shopify_cart.config import Settings, get_settings
 os.environ["APP_ENV"] = "test"
 os.environ["APP_DEBUG"] = "false"
 os.environ["KAFKA_ENABLED"] = "false"
+os.environ["EMAIL_ENABLED"] = "false"
+os.environ["CELERY_TASK_ALWAYS_EAGER"] = "true"
 os.environ["JWT_SECRET_KEY"] = "test-secret-key-do-not-use-in-production"
 os.environ["JWT_ACCESS_TOKEN_EXPIRE_MINUTES"] = "15"
 os.environ["JWT_REFRESH_TOKEN_EXPIRE_DAYS"] = "7"

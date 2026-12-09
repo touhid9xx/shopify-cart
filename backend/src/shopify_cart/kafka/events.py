@@ -42,6 +42,7 @@ class Topics:
     CART_CLEARED = "cart.cleared"
 
     ORDER_PLACED = "order.placed"
+    ORDER_PAID = "order.paid"
     ORDER_CANCELLED = "order.cancelled"
 
     ALL: tuple[str, ...] = (
@@ -55,6 +56,7 @@ class Topics:
         CART_ITEM_REMOVED,
         CART_CLEARED,
         ORDER_PLACED,
+        ORDER_PAID,
         ORDER_CANCELLED,
     )
 
@@ -115,6 +117,14 @@ class OrderPlacedEvent(BaseEvent):
     item_count: int
 
 
+class OrderPaidEvent(BaseEvent):
+    topic: Literal["order.paid"] = "order.paid"
+    order_id: int
+    user_id: int
+    payment_id: int
+    amount: Decimal
+
+
 class OrderCancelledEvent(BaseEvent):
     topic: Literal["order.cancelled"] = "order.cancelled"
     order_id: int
@@ -156,5 +166,6 @@ EventType = (
     | CartItemRemovedEvent
     | CartClearedEvent
     | OrderPlacedEvent
+    | OrderPaidEvent
     | OrderCancelledEvent
 )
