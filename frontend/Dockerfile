@@ -76,8 +76,10 @@ USER nextjs
 EXPOSE 3000
 
 # Healthcheck
+# 127.0.0.1, not localhost: Alpine resolves localhost to IPv6 first
+# and Next listens on IPv4.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-    CMD wget --spider -q http://localhost:3000/ || exit 1
+    CMD wget --spider -q http://127.0.0.1:3000/ || exit 1
 
 
 # DO NOT use `pnpm start` — that looks for /app/pnpm and fails

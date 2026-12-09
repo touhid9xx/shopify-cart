@@ -1,6 +1,8 @@
 import { api } from "./client";
 import type {
   AnalyticsAlertRead,
+  AnalyticsGranularity,
+  AnalyticsTimeSeriesResponse,
   DailySalesRead,
   ListDailySalesParams,
   Page,
@@ -19,6 +21,19 @@ export const adminAnalyticsApi = {
     qs.set("size", String(params.size ?? 100));
     if (params.day) qs.set("day", params.day);
     return api.get<Page<DailySalesRead>>(`/admin/analytics/sales?${qs}`);
+  },
+
+  /** Bucketed KPI history with previous-period comparison */
+  getTimeSeries: (params: {
+    days?: number;
+    granularity?: AnalyticsGranularity;
+  } = {}) => {
+    const qs = new URLSearchParams();
+    qs.set("days", String(params.days ?? 30));
+    qs.set("granularity", params.granularity ?? "day");
+    return api.get<AnalyticsTimeSeriesResponse>(
+      `/admin/analytics/timeseries?${qs.toString()}`,
+    );
   },
 
   /** Unresolved alerts (paginated) */

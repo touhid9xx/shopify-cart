@@ -495,21 +495,34 @@ export interface ListDailySalesParams {
   day?: string;         // "YYYY-MM-DD"
 }
 
-// ───── Aggregated types (client-computed) ─────
-export interface AnalyticsSummary {
-  total_revenue: number;
-  total_orders: number;
-  total_units: number;
-  avg_order_value: number;
-  distinct_products: number;
-  day_count: number;
+// ───── Time-series analytics (server-computed) ─────
+export type AnalyticsGranularity = "day" | "week" | "month";
+
+export interface KpiTotals {
+  revenue: string;       // Decimal as string
+  orders: number;
+  units: number;
+  avg_order_value: string;
 }
 
-export interface TimeSeriesPoint {
-  date: string;         // "YYYY-MM-DD"
-  revenue: number;
-  quantity: number;
+export interface AnalyticsTimeSeriesPoint {
+  bucket: string;        // "YYYY-MM-DD" (bucket start)
+  label: string;
+  revenue: string;
   orders: number;
+  units: number;
+  avg_order_value: string;
+}
+
+export interface AnalyticsTimeSeriesResponse {
+  granularity: AnalyticsGranularity;
+  start_date: string;
+  end_date: string;
+  days: number;
+  points: AnalyticsTimeSeriesPoint[];
+  totals: KpiTotals;
+  previous_totals: KpiTotals;
+  change_pct: Record<string, number | null>;
 }
 
 export interface TopProduct {

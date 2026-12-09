@@ -4,12 +4,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { adminAnalyticsApi } from "@/lib/api/admin-analytics";
-import {
-  computeSummary,
-  computeTimeSeries,
-  computeTopProducts,
-} from "@/lib/analytics-utils";
-import type { ListDailySalesParams } from "@/lib/api-types";
+import { computeTopProducts } from "@/lib/analytics-utils";
+import type {
+  AnalyticsGranularity,
+  ListDailySalesParams,
+} from "@/lib/api-types";
 
 // ══════════════════════════════════════════════════════════════
 // Query keys
@@ -18,6 +17,8 @@ export const analyticsKeys = {
   all: ["admin", "analytics"] as const,
   sales: (params: ListDailySalesParams) =>
     [...analyticsKeys.all, "sales", params] as const,
+  timeseries: (params: { days: number; granularity: AnalyticsGranularity }) =>
+    [...analyticsKeys.all, "timeseries", params] as const,
   alerts: (page: number) => [...analyticsKeys.all, "alerts", page] as const,
 };
 
@@ -29,6 +30,18 @@ export function useDailySales(params: ListDailySalesParams = {}) {
     queryKey: analyticsKeys.sales(params),
     queryFn: () => adminAnalyticsApi.listSales(params),
     staleTime: 60_000,
+  });
+}
+
+export function useAnalyticsTimeSeries(params: {
+  days: number;
+  granularity: AnalyticsGranularity;
+}) {
+  return useQuery({
+    queryKey: analyticsKeys.timeseries(params),
+    queryFn: () => adminAnalyticsApi.getTimeSeries(params),
+    staleTime: 60_000,
+    placeholderData: (prev) => prev,
   });
 }
 
@@ -45,15 +58,10 @@ export function useAnalyticsAlerts(page = 1, size = 20) {
 // ══════════════════════════════════════════════════════════════
 export function useAnalyticsDashboard(params: ListDailySalesParams = {}) {
   const query = useDailySales(params);
-
-  const summary = query.data ? computeSummary(query.data.items) : null;
-  const timeSeries = query.data ? computeTimeSeries(query.data.items, 30) : [];
   const topProducts = query.data ? computeTopProducts(query.data.items, 10) : [];
 
   return {
     ...query,
-    summary,
-    timeSeries,
     topProducts,
   };
 }

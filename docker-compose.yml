@@ -14,22 +14,19 @@ services:
       - "8000:8000"
     env_file:
       - ./backend/.env
-      - ./backend/.env.docker.example
     environment:
-      # Explicit overrides — highest precedence
+      # Container-internal overrides (highest precedence).
+      # Secrets (MYSQL_PASSWORD, JWT_SECRET_KEY) come from backend/.env.
       MYSQL_HOST: mysql
       MYSQL_PORT: "3306"
-      MYSQL_USER: ${MYSQL_USER:-root}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?MYSQL_PASSWORD must be set (see .env.example)}
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-shopify_cart}
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      KAFKA_ENABLED: "true"
       MLFLOW_TRACKING_URI: http://mlflow:5000
       REDIS_URL: redis://redis:6379/0
       APP_ENV: production
       APP_DEBUG: "false"
       APP_HOST: 0.0.0.0
       APP_PORT: "8000"
-      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?JWT_SECRET_KEY must be set (see .env.example)}
     depends_on:
       mysql:
         condition: service_healthy
@@ -60,16 +57,16 @@ services:
       - worker
       - --loglevel=INFO
       - --pool=solo
+    # The worker doesn't serve HTTP, so the app image's healthcheck
+    # (curl :8000/health) doesn't apply.
+    healthcheck:
+      disable: true
     env_file:
       - ./backend/.env
-      - ./backend/.env.docker.example
     environment:
       REDIS_URL: redis://redis:6379/0
       MYSQL_HOST: mysql
       MYSQL_PORT: "3306"
-      MYSQL_USER: ${MYSQL_USER:-root}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?MYSQL_PASSWORD must be set (see .env.example)}
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-shopify_cart}
     depends_on:
       redis:
         condition: service_healthy
@@ -110,9 +107,14 @@ services:
     image: mysql:8.0
     container_name: shopify-mysql
     restart: unless-stopped
+    env_file:
+      - ./backend/.env
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD must be set (see .env.example)}
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-shopify_cart}
+      # Root password comes from backend/.env. Blank the user/password
+      # so the image's entrypoint doesn't try to create a second user.
+      MYSQL_USER: ""
+      MYSQL_PASSWORD: ""
+      MYSQL_DATABASE: shopify_cart
     ports:
       - "3307:3306"
     volumes:

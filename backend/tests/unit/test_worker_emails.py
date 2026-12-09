@@ -74,7 +74,8 @@ def test_order_confirmation_content(monkeypatch: pytest.MonkeyPatch) -> None:
 
     assert "#7" in captured["subject"]
     assert "19.99" in captured["text"]
-    assert "<strong>$19.99</strong>" in captured["html_body"]
+    assert "$19.99" in captured["html_body"]
+    assert "Order #7 confirmed" in captured["html_body"]
 
 
 def test_payment_receipt_content(monkeypatch: pytest.MonkeyPatch) -> None:

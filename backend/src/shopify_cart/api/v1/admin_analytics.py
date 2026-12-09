@@ -20,6 +20,8 @@ from shopify_cart.core.pagination import (
 )
 from shopify_cart.exceptions import NotFoundError
 from shopify_cart.models.analytics import DailySales, InventoryAlert
+from shopify_cart.schemas.analytics import Granularity, TimeSeriesResponse
+from shopify_cart.services.analytics_service import AnalyticsService
 
 router = APIRouter(prefix="/admin/analytics", tags=["admin:analytics"])
 
@@ -45,6 +47,23 @@ class InventoryAlertRead(BaseModel):
     threshold: int
     resolved_at: datetime | None
     created_at: datetime
+
+
+@router.get(
+    "/timeseries",
+    response_model=TimeSeriesResponse,
+    summary="Bucketed KPI history with previous-period comparison",
+)
+def get_timeseries(
+    db: DbSession,
+    _admin: CurrentAdmin,
+    days: Annotated[int, Query(ge=7, le=365, description="Lookback window in days")] = 30,
+    granularity: Annotated[
+        Granularity, Query(description="Bucket size: day | week | month")
+    ] = "day",
+) -> TimeSeriesResponse:
+    """Revenue / orders / units / AOV per bucket, plus period-over-period deltas."""
+    return AnalyticsService.time_series(db, days=days, granularity=granularity)
 
 
 @router.get("/sales", response_model=Page[DailySalesRead])

@@ -26,11 +26,18 @@ ML-powered product auto-categorizer:
   sales analytics, ML insights (summary / demand forecast / anomaly detection).
 - **Events**: typed Kafka producer/consumer, graceful degradation when Kafka is disabled,
   team-consumer demos in `backend/scripts/teams/`.
+- **Payments**: dummy gateway via the merchants SDK (intent → confirm → receipt), admin
+  refunds and an `order.paid` Kafka event.
+- **Notifications**: Celery + Redis worker delivers transactional email over SMTP
+  (welcome, order, payment receipt, status updates).
+- **Analytics**: server-side KPI time series (day/week/month buckets with
+  period-over-period deltas), top products and inventory alerts.
 - **ML**: dataset conversion, preprocessing, training, Optuna tuning, evaluation,
   MLflow tracking + registry, `/predict` serving with LRU cache.
 - **Frontend**: shop, auth, admin and marketing pages under route groups; TanStack Query;
-  dark mode; shadcn/Base UI components.
-- **Infra**: Docker Compose full stack, GitHub Actions CI, pre-commit hooks.
+  dark mode; shadcn/Base UI components; motion animations and SEO metadata routes.
+- **Infra**: Docker Compose full stack (including Redis + Celery worker), GitHub Actions
+  CI, pre-commit hooks.
 
 Known state of the models:
 - The 4-class Shopify classifier is registered in MLflow as `Production` **v2** and is
@@ -61,7 +68,6 @@ shopify-cart/
 ├── AGENTS.md                  # this file
 ├── README.md                  # human-facing overview
 ├── docker-compose.yml         # app + worker + frontend + mysql + redis + zookeeper + kafka + mlflow
-├── .env.example               # template for the compose secrets (copy to .env)
 ├── .github/workflows/ci.yml    # backend / frontend / docker build checks
 └── backend/
     ├── Dockerfile
@@ -98,9 +104,10 @@ and **must not be committed** (already gitignored).
 
 ### Full stack (Docker) — recommended
 ```bash
-cp .env.example .env      # then set MYSQL_ROOT_PASSWORD, MYSQL_PASSWORD, JWT_SECRET_KEY
+cp backend/.env.example backend/.env   # set MYSQL_ROOT_PASSWORD, MYSQL_PASSWORD, JWT_SECRET_KEY
 docker compose up -d
 ```
+`docker-compose.yml` reads all secrets from `backend/.env` (via `env_file`) — there is no root `.env`.
 - Frontend: http://localhost:3000 · API: http://localhost:8000 · Docs: `/docs`
 - MLflow: http://localhost:5000 · MySQL: `localhost:3307`
 - Apply migrations inside the container after first boot:
